@@ -39,6 +39,10 @@
         </div>
     </div>
 
+    {{#each this.result.text}}
+    <p><strong>{{this.label}}:</strong> {{this.description}}</p>
+    {{/each}}
+
     {{{subTemplate}}}
 
     {{> effectButtons}}

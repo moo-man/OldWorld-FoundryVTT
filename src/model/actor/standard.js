@@ -432,7 +432,26 @@ export class StandardActorModel extends BaseActorModel
         {
             await this.clearCasting()
         }
-        this.useItem(spell, {potency, targets: fromTest ? fromTest?.context.targetSpeakers : null})
+
+        let targetSpeakers = fromTest ? fromTest?.context.targetSpeakers : null
+
+        let args = {potency, spell, test: fromTest}
+        await this.parent.runScripts("castSpell", args);
+        if (targetSpeakers && targetSpeakers.length > 0)
+        {
+            for(let target of targetSpeakers.map(i => ChatMessage.getSpeakerActor(i)))
+            {
+                await target?.runScripts("incomingSpell", args);
+            }
+        }
+
+        if (args.potency <= 0)
+        {
+            ChatMessage.create({content: `<p><strong>Casting Failed</strong>: Potency reduced to ${args.potency}`, speaker: {alias: this.name}, flavor: spell.name});
+            return;
+        }
+
+        this.useItem(spell, {potency: args.potency, targets: targetSpeakers})
     }
 
     clearCasting()

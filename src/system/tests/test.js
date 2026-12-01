@@ -62,7 +62,8 @@ export class OldWorldTest extends WarhammerTestBase
         await this.runPreEffects();
         this.result = {
             rerolls : [],
-            loseTies : this.testData.loseTies
+            loseTies : this.testData.loseTies,
+            text: [] // {label, description}
         };
         
         this.result.initialDice = this._sortDice(await this._rollDice(this.testData.dice, this.testData.target))
@@ -78,26 +79,27 @@ export class OldWorldTest extends WarhammerTestBase
         {
             await this.grimReroll(false);
         }
-        this.computeResult();
+        await this.computeResult();
         await this.runPostEffects();
         await this.postRollOperations();
     }
 
     async runPreEffects() {
-          await Promise.all(this.actor.runScripts("preRollTest", { test: this }))
-          if (this.item instanceof Item)
-          {
-            await Promise.all(this.item.runScripts("preRollTest", { test: this }))
-          }
+        return await this.runScripts("preRollTest", {test: this});
       }
     
       async runPostEffects() {
-          await Promise.all(this.actor.runScripts("rollTest", { test: this }))
-          if (this.item instanceof Item)
-          {
-            await Promise.all(this.item.runScripts("rollTest", { test: this }))
-          }
+        return await this.runScripts("rollTest", {test: this});
       }
+
+      async runScripts(trigger, args)
+      {
+        await Promise.all(this.actor.runScripts(trigger, args))
+        if (this.item instanceof Item)
+        {
+          await Promise.all(this.item.runScripts(trigger, args))
+        }
+      }   
 
 
     
@@ -139,13 +141,14 @@ export class OldWorldTest extends WarhammerTestBase
         return result;
     }
 
-    computeResult()
+    async computeResult()
     {
         let dice = this._getActiveDice();
-        this.result.successes = dice.filter(i => i.success).length
-        this.result.failures = dice.filter(i => !i.success).length;
-        this.result.succeeded = this.result.successes >= 1;
         this.result.dice = dice;
+        this.result.successes = dice.filter(i => i.success).length;
+        this.result.failures = dice.filter(i => !i.success).length;
+        await this.runScripts("computeSuccesses", {test: this});
+        this.result.succeeded = this.result.successes >= 1;
     }
 
 
@@ -428,7 +431,7 @@ export class OldWorldTest extends WarhammerTestBase
         this.result.rerolls.push({label, dice : await this._rollDice(this.testData.dice, this.testData.target, diceIndices, {showDSN: true})});
         if (compute)
         {
-            this.computeResult();
+            await this.computeResult();
             this.sendToChat();
         }
     }
@@ -478,7 +481,7 @@ export class OldWorldTest extends WarhammerTestBase
 
         if (compute)
         {
-            this.computeResult();
+            await this.computeResult();
             this.sendToChat();
         }
     }

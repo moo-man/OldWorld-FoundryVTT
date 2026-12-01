@@ -1063,6 +1063,8 @@ OLDWORLD.scriptTriggers = {
     preRollTest : "Pre-Roll Test",
     rollTest : "Roll Test",
 
+    computeSuccesses: "Compute Successes",
+
     startCombat  : "WH.Trigger.StartCombat",
     startRound : "WH.Trigger.StartRound",
     startTurn : "Start Turn",
@@ -1092,6 +1094,8 @@ OLDWORLD.scriptTriggers = {
     computeOwnedItem : "WH.Trigger.ComputeOwnedItem",
 
     targeted : "WH.Trigger.Targeted",
+    castSpell: "Cast Spell",
+    incomingSpell: "Incoming Spell",
     
     // IN LIBRARY
     preUpdateDocument : "WH.Trigger.PreUpdateDocument",
