@@ -1,0 +1,1 @@
+this.actor.system.rollHazard("endurance", this.effect.sourceTest?.context?.potency || 1, {appendTitle: ` - ${this.sourceItem?.name || this.effect.name}`})

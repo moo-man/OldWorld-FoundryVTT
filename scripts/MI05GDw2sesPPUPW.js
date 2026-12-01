@@ -1,0 +1,1 @@
+return !args.actor.system.opposed && args.actor.system.wounds.value == 0

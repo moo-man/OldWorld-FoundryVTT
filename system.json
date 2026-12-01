@@ -4,7 +4,7 @@
   "description": "Welcome to the World of Legend",
   "version": "@VERSION",
   "compatibility" : {
-    "minimum" : 13,
+    "minimum" : 14,
     "verified" : 14,
     "maximum" : 14    
   },
@@ -44,8 +44,8 @@
       "type": "module",
       "reason" : "Foundational code all Warhammer systems are built upon.",
       "compatibility": {
-        "minimum" : "2.10.0",
-        "verified": "3.3.4"
+        "minimum" : "3.5.2",
+        "verified": "3.5.2"
       }
     }]
   },

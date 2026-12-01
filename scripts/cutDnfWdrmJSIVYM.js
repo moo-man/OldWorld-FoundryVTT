@@ -1,0 +1,1 @@
+return !this.item.getFlag("whtow", "wounds") || this.item.getFlag("whtow", "wounds") < 3

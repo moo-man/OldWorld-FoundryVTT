@@ -1,0 +1,1 @@
+this.item.setFlag("whtow", "wounds", 0);
