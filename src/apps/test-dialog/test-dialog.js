@@ -162,11 +162,11 @@ export default class TestDialog extends WarhammerRollDialogV2 {
         let value;
         if (!(target.dataset.target in this.userEntry))
         {
-            value = this.fields[target.dataset.target] + 1;
+            value = (this.userEntry[target.dataset.target] || 0) + 1;
         }
         else
         {
-            value = this.userEntry[target.dataset.target] + 1;
+            value = (this.userEntry[target.dataset.target] || 0) + 1;
         }
 
         foundry.utils.setProperty(this.userEntry, target.dataset.target, value)
@@ -177,11 +177,11 @@ export default class TestDialog extends WarhammerRollDialogV2 {
         let value;
         if (!(target.dataset.target in this.userEntry))
         {
-            value = Math.max(0, this.fields[target.dataset.target] - 1);
+            value = Math.max(0, (this.userEntry[target.dataset.target] || 0) - 1);
         }
         else
         {
-            value = Math.max(0, this.userEntry[target.dataset.target] - 1);
+            value = Math.max(0, (this.userEntry[target.dataset.target] || 0) - 1);
         }
 
         foundry.utils.setProperty(this.userEntry, target.dataset.target, value)
