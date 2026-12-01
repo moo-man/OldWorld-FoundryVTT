@@ -2,6 +2,19 @@ import { OldWorldTest } from "../../system/tests/test";
 
 export class OldWorldOpposedMessageModel extends WarhammerMessageModel 
 {
+
+        async _onUpdate(data, options, user)
+        {
+            // If this test is marked as unopposed, get the owner of the defender and remove opposed flag
+            if (data.system?.unopposed && this.defenderToken    .actor)
+            {
+                if (getActiveDocumentOwner(this.defenderToken.actor)?.id == game.user.id)
+                {
+                    await this.defenderToken.actor?.system.clearOpposed();
+                }
+            }
+        }
+
     static get actions() {
         return foundry.utils.mergeObject(super.actions, {
             opposedResponse : this._onOpposedResponse,
@@ -142,6 +155,13 @@ export class OldWorldOpposedMessageModel extends WarhammerMessageModel
         if (!this.defenderToken?.actor?.isOwner)
         {
             html.querySelector(".responses")?.remove();
+            let applyDamage = html.querySelector("button[data-action='applyDamage']");
+            if (applyDamage)
+            {
+                applyDamage.disabled = true;
+                applyDamage.style.opacity = 0.5;
+            }
+            
         }
 
         warhammer.utility.replacePopoutTokens(html);
@@ -205,7 +225,6 @@ export class OldWorldOpposedMessageModel extends WarhammerMessageModel
             result : await this.attackerMessage.system.test.computeOpposedResult(),
             unopposed : true
         }
-        await this.defenderToken.actor?.system.clearOpposed();
         await this.parent.update({system : responseData})
         this.renderResult();
     }
