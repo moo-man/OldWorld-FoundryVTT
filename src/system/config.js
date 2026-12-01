@@ -550,7 +550,7 @@ const OLDWORLD = {
             improvise : {
                 label : "TOW.Action.Improvise",
                 effect : {
-                    label: "TOW.Action.Improvise",
+                    name: "TOW.Action.Improvise",
                     img: "icons/svg/aura.svg",
                     statuses : ["improvise"],
                     system : {
@@ -651,7 +651,7 @@ const OLDWORLD = {
             recover : {
                 label : "TOW.Action.Recover",
                 effect : {
-                    label: "TOW.Action.Recover",
+                    name: "TOW.Action.Recover",
                     img: "icons/svg/aura.svg",
                     statuses : ["recover"],
                     system : {
