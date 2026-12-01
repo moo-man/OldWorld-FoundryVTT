@@ -65,8 +65,15 @@ export class OldWorldTest extends WarhammerTestBase
             loseTies : this.testData.loseTies,
             text: [] // {label, description}
         };
-        
-        this.result.initialDice = this._sortDice(await this._rollDice(this.testData.dice, this.testData.target))
+
+        // If zero or fewer dice, roll 1 die and only succeed on a 1
+        if (this.testData.dice <= 0)
+        {
+            this.testData.dice = 1;
+            this.testData.zeroDice = true;
+            this.result.text.push({label: "Zero Dice", description: "Only succeeds on a 1"});
+        }
+        this.result.initialDice = this._sortDice(await this._rollDice(this.testData.dice, this.testData.zeroDice ? 1 : this.testData.target));
 
         this.result.dice = this.result.initialDice;
 
@@ -145,8 +152,16 @@ export class OldWorldTest extends WarhammerTestBase
     {
         let dice = this._getActiveDice();
         this.result.dice = dice;
-        this.result.successes = dice.filter(i => i.success).length;
-        this.result.failures = dice.filter(i => !i.success).length;
+        if (this.testData.zeroDice)
+        {
+            this.result.successes = dice.filter(i => i.success).length;
+            this.result.failures = dice.filter(i => !i.success).length;
+        }
+        else 
+        {
+            this.result.successes = dice.filter(i => i.success).length;
+            this.result.failures = dice.filter(i => !i.success).length;
+        }
         await this.runScripts("computeSuccesses", {test: this});
         this.result.succeeded = this.result.successes >= 1;
     }
