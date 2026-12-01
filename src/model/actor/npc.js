@@ -257,9 +257,10 @@ export class NPCModel extends StandardActorModel {
                     </div>
 
                     <div class="traits" style="grid-column: 1 / span 8">
-                    ${this.parent.itemTypes.ability.filter(a => !a.system.isAttack).map(ability => {
-                        return `<p>@UUID[${ability.uuid}]{${ability.name}}:  ${ability.system.description.public.replace("<p>", "")}`
-                    }).join("")}
+                    ${(await Promise.all(this.parent.itemTypes.ability.filter(a => !a.system.isAttack).map(async ability => {
+                        // enrich each ability because relative links won't work otherwise
+                        return await foundry.applications.ux.TextEditor.implementation.enrichHTML(`<p>@UUID[${ability.uuid}]{${ability.name}}:  ${ability.system.description.public.replace("<p>", "")}`, {relativeTo: ability})
+                    }))).join("")}
                     </div>
 
                     <div class="trappings alt-row   " style="grid-column: 1 / span 8">
@@ -278,7 +279,7 @@ export class NPCModel extends StandardActorModel {
 
             let div = document.createElement("div");
             div.style = config.style;
-            div.innerHTML = await foundry.applications.ux.TextEditor.implementation.enrichHTML(`${html}`, {relativeTo : this, async: true, secrets : options.secrets})
+            div.innerHTML = await foundry.applications.ux.TextEditor.implementation.enrichHTML(`${html}`, {relativeTo : this.parent, async: true, secrets : options.secrets})
             return div;
         }
     }
