@@ -191,6 +191,34 @@ export class VehicleActorModel extends BaseActorModel
     {
         let resilience = this.resilience.value;
         let text = [];
+
+        let name = (this.parent.getActiveTokens()[0] ?? this.prototypeToken).name
+        const handleDamageReport = (message, {damage, opposed}={}) => {
+            if (opposed)
+            {
+                let owner = warhammer.utility.getActiveDocumentOwner(opposed.parent)
+                if (owner.id == game.user.id)
+                {
+                    opposed.updateAppliedDamage(message)
+                }
+                else 
+                {
+                    owner.query("updateAppliedDamage", {id : opposed.parent.id, message})
+                }
+            }
+            else 
+            {
+                let name = (this.parent.getActiveTokens()[0] ?? this.prototypeToken).name
+                ChatMessage.implementation.create({
+                    content: message,
+                    speaker : {
+                        alias: name
+                    },
+                    flavor : game.i18n.localize("TOW.Chat.AppliedDamage") + ` ${damage ? `(${damage})` : ""}`
+                })
+            }
+        }
+
         let args = {actor: this.parent, attacker: test?.actor, resilience, ignoreArmour, opposed, test, text}
         await Promise.all(this.parent.runScripts("preTakeDamage", args));
         await Promise.all(test?.actor.runScripts("preApplyDamage", args) || []);
@@ -222,29 +250,6 @@ export class VehicleActorModel extends BaseActorModel
         await Promise.all(test?.actor.runScripts("applyDamage", args) || []);
         await Promise.all(test?.item?.runScripts("applyDamage", args) || []);
 
-        if (opposed)
-        {
-            let owner = warhammer.utility.getActiveDocumentOwner(opposed.parent)
-            if (owner.id == game.user.id)
-            {
-                opposed.updateAppliedDamage(message)
-            }
-            else 
-            {
-                owner.query("updateAppliedDamage", {id : opposed.parent.id, message})
-            }
-        }
-        else 
-        {
-            let name = (this.parent.getActiveTokens()[0] ?? this.prototypeToken).name
-            ChatMessage.implementation.create({
-                content: game.i18n.format(message, {name}),
-                speaker : {
-                    alias: name
-                },
-                flavor : game.i18n.localize("TOW.Chat.AppliedDamage") + ` (${damage})`
-            })
-        }
+        handleDamageReport(game.i18n.format(message, {name}));
     }
 }
-

@@ -107,6 +107,11 @@ export class StandardActorModel extends BaseActorModel
         let resilience = this.resilience.value;
         let text = [];
 
+        if (!item && test?.item)
+        {
+            item = test.item;
+        }
+
         if (ignoreArmour === undefined && item)
         {
             ignoreArmour = item.system.damage?.ignoreArmour;
@@ -117,10 +122,42 @@ export class StandardActorModel extends BaseActorModel
             test = game.messages.get(test.context.messageId)?.system?.test;
         }
 
-        let args = {actor: this.parent, attacker: test?.actor, resilience, ignoreArmour, opposed, test, text}
+        const handleDamageReport = (message, {damage, opposed}={}) => {
+            if (opposed)
+            {
+                let owner = warhammer.utility.getActiveDocumentOwner(opposed.parent)
+                if (owner.id == game.user.id)
+                {
+                    opposed.updateAppliedDamage(message)
+                }
+                else 
+                {
+                    owner.query("updateAppliedDamage", {id : opposed.parent.id, message})
+                }
+            }
+            else 
+            {
+                let name = (this.parent.getActiveTokens()[0] ?? this.prototypeToken).name
+                ChatMessage.implementation.create({
+                    content: message,
+                    speaker : {
+                        alias: name
+                    },
+                    flavor : game.i18n.localize("TOW.Chat.AppliedDamage") + ` ${damage ? `(${damage})` : ""}`
+                })
+            }
+        }
+
+        let args = {actor: this.parent, attacker: test?.actor, resilience, ignoreArmour, opposed, test, text, item}
         await Promise.all(this.parent.runScripts("preTakeDamage", args));
         await Promise.all(test?.actor.runScripts("preApplyDamage", args) || []);
         await Promise.all(test?.item?.runScripts("preApplyDamage", args) || []);
+
+        if (args.abort)
+        {
+            handleDamageReport(typeof args.abort == "string" ? args.abort : "Aborted", {opposed});
+            return;
+        }
 
         if (ignoreArmour)
         {
@@ -166,26 +203,8 @@ export class StandardActorModel extends BaseActorModel
 
         if (opposed)
         {
-            let owner = warhammer.utility.getActiveDocumentOwner(opposed.parent)
-            if (owner.id == game.user.id)
-            {
-                opposed.updateAppliedDamage(message)
-            }
-            else 
-            {
-                owner.query("updateAppliedDamage", {id : opposed.parent.id, message})
-            }
-        }
-        else 
-        {
             let name = (this.parent.getActiveTokens()[0] ?? this.prototypeToken).name
-            ChatMessage.implementation.create({
-                content: game.i18n.format(message, {name}),
-                speaker : {
-                    alias: name
-                },
-                flavor : game.i18n.localize("TOW.Chat.AppliedDamage") + ` (${damage})`
-            })
+            handleDamageReport(game.i18n.format(message, {name}), {opposed, damage})
         }
     }
 
@@ -479,6 +498,11 @@ export class StandardActorModel extends BaseActorModel
     get isMounted() 
     {
         return this.mount.isMounted;
+    }
+
+    get status()
+    {
+        return this.career?.document?.system.status;
     }
 }
 

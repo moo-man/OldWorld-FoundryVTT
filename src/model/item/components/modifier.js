@@ -147,7 +147,7 @@ export class ModifiersModel extends foundry.abstract.DataModel
                 trigger : "dialog",
                 script : `args.fields.damage += ${this.damage.value}`,
                 options : {
-                    hideScript : "return args.actor.system.opposed || args.context.reload"
+                    hideScript : "return args.actor.system.opposed || args.context.reload || args.attack.id != this.item.id"
                 }
             };
 

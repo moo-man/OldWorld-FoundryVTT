@@ -248,11 +248,22 @@ export default class TestDialog extends WarhammerRollDialogV2 {
         {
             dialogData.data.scripts = dialogData.data.scripts.concat(context.reload?.getScripts("dialog").filter(s => !s.options.defending) || [])
         }
+
+        dialogData.data.scripts = dialogData.data.scripts.concat(this.getDefendingScripts(actor));
+
         dialogData.fields.target = actor.system.skills[skill]?.value;
 
 
 
         return dialogData;
+    }
+    
+    
+    static getDefendingScripts(actor)
+    {
+        // Defending scripts are dialog scripts coming from the attacker and/or the weapon used in the attack.
+        // e.g. "Dodge tests to defend against this attack have disadvantage"
+        return actor.system.opposed ? ((actor.system.opposedTest.actor.getScripts("dialog").concat(actor.system.opposedTest?.item?.getScripts?.("dialog") || [])).filter(s => s.options?.defending)) : []
     }
 
 }

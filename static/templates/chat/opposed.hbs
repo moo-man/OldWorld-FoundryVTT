@@ -19,7 +19,7 @@
             <h4>{{localize result.description}}</h4>
             {{#if result.damage}}
                 {{#if result.damage.applied}}
-                <div class="applied">{{{localize result.damage.message name=defender.name}}}</div>
+                <div class="applied">{{{result.damage.message}}}</div>
                 {{/if}}
                 <button type="button" data-action="applyDamage"><i class="fa-solid fa-user-minus"></i> {{localize "TOW.Chat.ApplyNumDamage" damage=result.damage.value}}</button>
             {{/if}}
